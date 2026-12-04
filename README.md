@@ -111,9 +111,9 @@ correction across the predeclared scale family at each hierarchical node.
 For \(M\) graph scales and \(P\) Poisson simulations, the smallest attainable
 adjusted p-value under the implemented two-statistic correction is
 
-$
- p_{\min,\mathrm{adj}}=\frac{2M}{P+1}.
-$
+
+$p_{\min,\mathrm{adj}}=\frac{2M}{P+1}.$
+
 
 Choose `P` so this Monte Carlo resolution is finer than the requested
 significance level. For five scales and `significance=0.05`, `P=199` is only
