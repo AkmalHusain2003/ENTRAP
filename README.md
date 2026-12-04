@@ -37,7 +37,7 @@ Leiden community refinement.
 ## What ENTRAP does
 
 ENTRAP builds a neighbourhood graph from a finite feature matrix
-\(X\in\mathbb{R}^{N\times D}\). It searches for persistent density modes,
+$(X\in\mathbb{R}^{N\times D})$. It searches for persistent density modes,
 calibrates those modes against a null model, and recursively partitions
 significant structures. A later membership stage estimates subsample
 stability, filters low-density halo points, and can optionally rescue or extend
@@ -111,9 +111,9 @@ correction across the predeclared scale family at each hierarchical node.
 For \(M\) graph scales and \(P\) Poisson simulations, the smallest attainable
 adjusted p-value under the implemented two-statistic correction is
 
-\[
+$
  p_{\min,\mathrm{adj}}=\frac{2M}{P+1}.
-\]
+$
 
 Choose `P` so this Monte Carlo resolution is finer than the requested
 significance level. For five scales and `significance=0.05`, `P=199` is only
@@ -569,7 +569,4 @@ published.
 
 ## License
 
-No `LICENSE` file is included in this repository. The project license has not
-yet been selected. Before publishing the repository as an open-source project,
-choose a license and add its complete text. Without a license, users should not
-assume that they have permission to redistribute or modify the source code.
+[License](#license)
