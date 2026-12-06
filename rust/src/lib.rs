@@ -133,7 +133,7 @@ fn compute(
             } else if iv >= n {
                 false
             } else {
-                ell[vertex_order[iv]] >= unique[edge_order[ie]].level
+                ell[vertex_order[iv]] >= edges[edge_order[ie]].level
             };
 
             if take_vertex {
@@ -144,7 +144,7 @@ fn compute(
                 next_mode += 1;
                 n_components += 1;
             } else {
-                let e = unique[edge_order[ie]];
+                let e = edges[edge_order[ie]];
                 ie += 1;
                 let a = (e.key / n as u64) as usize;
                 let b = (e.key % n as u64) as usize;
