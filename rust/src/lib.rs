@@ -1,6 +1,11 @@
 use numpy::{PyArray1, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::{PyOverflowError, PyValueError};
 use pyo3::prelude::*;
+use std::cmp::Ordering;
+
+fn descending(a: f64, b: f64) -> Ordering {
+    if a == b { Ordering::Equal } else { b.total_cmp(&a) }
+}
 
 fn find(parent: &mut [usize], mut x: usize) -> usize {
     while parent[x] != x {
@@ -33,6 +38,9 @@ fn compute(
     if n > 3_037_000_499usize {
         return Err(PyOverflowError::new_err("n is too large for int64 edge-key encoding"));
     }
+    if kmax > u32::MAX as usize {
+        return Err(PyOverflowError::new_err("kNN rank exceeds uint32 capacity"));
+    }
     let max_code = (i64::MAX as u128) / (kmax as u128 + 1);
     if (n as u128) * (n as u128) > max_code {
         return Err(PyOverflowError::new_err("ranked edge-key encoding exceeds int64 capacity"));
@@ -46,6 +54,9 @@ fn compute(
     }
     if knn.len() != n.saturating_mul(kmax) || ell.len() != n || x.len() != n.saturating_mul(dim) {
         return Err(PyValueError::new_err("input arrays have inconsistent dimensions"));
+    }
+    if x.iter().chain(ell.iter()).any(|value| !value.is_finite()) {
+        return Err(PyValueError::new_err("Rust backend requires finite coordinates and density values"));
     }
 
     let mut edges = Vec::with_capacity(n.saturating_mul(kmax));
@@ -94,14 +105,11 @@ fn compute(
     }
 
     let mut vertex_order: Vec<usize> = (0..n).collect();
-    vertex_order.sort_by(|a, b| ell[*b].total_cmp(&ell[*a]).then(a.cmp(b)));
+    vertex_order.sort_by(|a, b| descending(ell[*a], ell[*b]).then(a.cmp(b)));
 
     let mut edge_order: Vec<usize> = (0..edges.len()).collect();
     edge_order.sort_by(|a, b| {
-        edges[*b]
-            .level
-            .total_cmp(&edges[*a].level)
-            .then(a.cmp(b))
+        descending(edges[*a].level, edges[*b].level).then(a.cmp(b))
     });
 
     let mut maxima = vec![0.0; scales.len()];
