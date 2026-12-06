@@ -47,6 +47,7 @@ jobs:
           python -m pip install -e .
           python -m pip install maturin
       - name: Build and install optional Rust extension
-        run: maturin develop --manifest-path rust/Cargo.toml
+        run: maturin build --release --manifest-path rust/Cargo.toml --out dist
+          python -m pip install dist/*.whl
       - name: Run Rust exact-parity tests
         run: python -m pytest tests/test_rust_msf.py -q
