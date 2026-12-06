@@ -1,5 +1,11 @@
-"""Unified topology API: prefers compiled Cython, falls back to pure Python."""
+"""Unified topology API: prefers compiled Cython, with optional Rust acceleration."""
+import os
 import numpy as np
+try:
+    from ._rust_core import multiscale_msf_statistics as _rust_multiscale_msf_statistics
+except Exception:
+    _rust_multiscale_msf_statistics = None
+
 try:
     from ._topology import (merge_tree_arrays, distance_blocks, prominence_null,
                             count_significant, assign_basins,
@@ -16,7 +22,6 @@ try:
     USING_CYTHON = True
 except Exception:
     USING_CYTHON = False
-
     def _find(p, x):
         """Find a disjoint-set representative using path compression."""
         while p[x] != x:
@@ -391,6 +396,9 @@ def multiscale_graph_statistics(X, knn_idx, ell, scales, mreach=True):
         raise ValueError("X, knn_idx, ell, and scales have invalid dimensions")
     if len(X) != len(knn_idx) or len(X) != len(ell):
         raise ValueError("X, knn_idx, and ell must have matching row counts")
+    if os.environ.get("ENTRAP_BACKEND", "").lower() == "rust":
+        if _rust_multiscale_msf_statistics is not None and np.all(np.isfinite(X)) and np.all(np.isfinite(ell)):
+            return _rust_multiscale_msf_statistics(X, knn_idx, ell, scales, bool(mreach))
     if USING_CYTHON and _multiscale_msf_statistics is not None:
         return _multiscale_msf_statistics(X, knn_idx, ell, scales, bool(mreach))
     return multiscale_graph_statistics_reference(X, knn_idx, ell, scales, mreach)
