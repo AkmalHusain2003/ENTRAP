@@ -1,4 +1,4 @@
-use numpy::{PyArray1, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
+use numpy::{PyArray1, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::{PyOverflowError, PyValueError};
 use pyo3::prelude::*;
 
@@ -203,8 +203,8 @@ fn multiscale_msf_statistics<'py>(
         compute(x_slice, n, dim, knn_slice, kmax, ell_slice, scale_slice, mreach)
     })?;
     Ok((
-        PyArray1::from_vec(py, maxima),
-        PyArray1::from_vec(py, components),
+        PyArray1::from_vec_bound(py, maxima),
+        PyArray1::from_vec_bound(py, components),
     ))
 }
 
