@@ -62,19 +62,17 @@ fn compute(
         }
     }
     edges.sort_unstable_by(|a, b| a.key.cmp(&b.key).then(a.rank.cmp(&b.rank)));
-
-    let mut unique = Vec::with_capacity(edges.len());
-    for edge in edges {
-        if let Some(last) = unique.last() {
-            let last: &Edge = last;
-            if last.key == edge.key {
-                continue;
-            }
+    let mut write = 0usize;
+    for read in 0..edges.len() {
+        let edge = edges[read];
+        if write == 0 || edges[write - 1].key != edge.key {
+            edges[write] = edge;
+            write += 1;
         }
-        unique.push(edge);
     }
+    edges.truncate(write);
 
-    for edge in unique.iter_mut() {
+    for edge in edges.iter_mut() {
         let a = (edge.key / n as u64) as usize;
         let b = (edge.key % n as u64) as usize;
         let da = ell[a];
@@ -98,11 +96,11 @@ fn compute(
     let mut vertex_order: Vec<usize> = (0..n).collect();
     vertex_order.sort_by(|a, b| ell[*b].total_cmp(&ell[*a]).then(a.cmp(b)));
 
-    let mut edge_order: Vec<usize> = (0..unique.len()).collect();
+    let mut edge_order: Vec<usize> = (0..edges.len()).collect();
     edge_order.sort_by(|a, b| {
-        unique[*b]
+        edges[*b]
             .level
-            .total_cmp(&unique[*a].level)
+            .total_cmp(&edges[*a].level)
             .then(a.cmp(b))
     });
 
@@ -124,7 +122,7 @@ fn compute(
         let mut maximum = 0.0f64;
 
         while iv < n || ie < edge_order.len() {
-            while ie < edge_order.len() && unique[edge_order[ie]].rank >= k {
+            while ie < edge_order.len() && edges[edge_order[ie]].rank >= k {
                 ie += 1;
             }
             if iv >= n && ie >= edge_order.len() {
