@@ -1,0 +1,58 @@
+name: ENTRAP tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ENTRAP_BACKEND: cython
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install runtime and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-test.txt
+          python -m pip install -e .
+      - name: Confirm Leiden backend
+        run: |
+          python - <<'PY'
+          import igraph, leidenalg
+          print("igraph", igraph.__version__)
+          print("leidenalg", leidenalg.__version__)
+          PY
+      - name: Run tests, including real Leiden integration tests
+        run: python -m pytest -ra
+
+  rust-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-test.txt
+          python -m pip install .
+          python -m pip install maturin
+      - name: Build and install Rust extension
+        run: |
+          maturin build --release --manifest-path rust/Cargo.toml --out dist
+          python -m pip install --force-reinstall --no-deps dist/*.whl
+      - name: Run full suite with Rust as the selected backend
+        run: |
+          cd /tmp
+          python -m pytest -q -ra "$GITHUB_WORKSPACE/tests"
