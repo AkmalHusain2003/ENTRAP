@@ -574,7 +574,7 @@ combinations and should be cited to the ENTRAP manuscript when it is formally
 published.
 
 ## License
-[License](#license)
+[License](LICENSE.txt)
 
 
 ## Performance profiling and scaling
