@@ -41,79 +41,79 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[Node receives global indices S and X_node = X[S]] --> B{n < min_cluster_size?}
-    B -- Yes --> C[Return leaf: not a cluster]
-    B -- No --> D[Get local max-K kNN cache]
-    D --> E{Root cache matches this complete node?}
-    E -- Yes --> F[Reuse cached neighbors]
-    E -- No --> G[Build fresh local kNN graph on X_node]
-    F --> H[Estimate local density]
+    A["Node receives global indices S and X_node = X[S]"] --> B{"n < min_cluster_size?"}
+    B -- "Yes" --> C["Return leaf: not a cluster"]
+    B -- "No" --> D["Get local max-K kNN cache"]
+    D --> E{"Root cache matches this complete node?"}
+    E -- "Yes" --> F["Reuse cached neighbors"]
+    E -- "No" --> G["Build fresh local kNN graph on X_node"]
+    F --> H["Estimate local density"]
     G --> H
-    H --> I{adaptive_k or normalized_density?}
-    I -- Yes --> J[Estimate intrinsic dimension d_hat with TwoNN]
-    I -- No --> K[No d_hat required]
-    J --> L[Choose local K_i from each neighbor-distance curve]
+    H --> I{"adaptive_k or normalized_density?"}
+    I -- "Yes" --> J["Estimate intrinsic dimension d_hat with TwoNN"]
+    I -- "No" --> K["No d_hat required"]
+    J --> L["Choose local K_i from each neighbor-distance curve"]
     K --> L
-    L --> M[Calculate per-point density and K-bias correction]
-    M --> N[Separately calculate fixed-K halo log-density]
-    N --> O[Resolve feasible graph scale family K_scales for n]
-    O --> P{Any feasible K >= 2?}
-    P -- No --> C
-    P -- Yes --> Q{tau_null = poisson?}
-    Q -- Yes --> R[Observed multi-K graph statistics]
-    R --> R1{Cython topology available?}
-    R1 -- Yes --> R2[_topology: one fused pass over all K; prominence + component counts]
-    R1 -- No --> R3[For each K: graph -> filtration -> merge tree -> stats]
-    Q -- No --> S[For each K: graph -> filtration -> merge tree -> observed prominence/components]
-    S --> S1[Estimate block scale; _null Cython CSR BFS when compiled]
-    S1 --> S2[Block-permutation null per K; family alpha/M]
-    R2 --> T[Poisson multi-scale null calibration]
+    L --> M["Calculate per-point density and K-bias correction"]
+    M --> N["Separately calculate fixed-K halo log-density"]
+    N --> O["Resolve feasible graph scale family K_scales for n"]
+    O --> P{"Any feasible K >= 2?"}
+    P -- "No" --> C
+    P -- "Yes" --> Q{"tau_null = poisson?"}
+    Q -- "Yes" --> R["Observed multi-K graph statistics"]
+    R --> R1{"Cython topology available?"}
+    R1 -- "Yes" --> R2["_topology: one fused pass over all K; prominence + component counts"]
+    R1 -- "No" --> R3["For each K: graph -> filtration -> merge tree -> stats"]
+    Q -- "No" --> S["For each K: graph -> filtration -> merge tree -> observed prominence/components"]
+    S --> S1["Estimate block scale; _null Cython CSR BFS when compiled"]
+    S1 --> S2["Block-permutation null per K; family alpha/M"]
+    R2 --> T["Poisson multi-scale null calibration"]
     R3 --> T
-    T --> T1[For each of P null clouds: query neighbors once at max required K]
-    T1 --> T2[Apply same density rule and evaluate all graph K scales]
-    T2 --> T3[Store null maximum prominence and connected-component counts]
-    T3 --> T4[Thresholds at upper quantile 1 - alpha/(2M)]
-    T4 --> U[Compute p_prom and p_components per K]
-    U --> U1[p_scale = min(1, 2 * min(p_prom, p_components))]
-    U1 --> U2[p_adjusted = min(1, M * min(p_scale))]
-    U2 --> U3[Score each K: max(prominence/tau, components/component_threshold)]
-    U3 --> U4[Select K by smallest p_scale; break ties by highest score]
-    S2 --> V[Select K with highest prominence/tau score]
-    U4 --> W[Build/materialize full merge tree only at selected K]
+    T --> T1["For each of P null clouds: query neighbors once at max required K"]
+    T1 --> T2["Apply same density rule and evaluate all graph K scales"]
+    T2 --> T3["Store null maximum prominence and connected-component counts"]
+    T3 --> T4["Thresholds at upper quantile 1 - alpha/(2M)"]
+    T4 --> U["Compute p_prom and p_components per K"]
+    U --> U1["p_scale = min(1, 2 * min(p_prom, p_components))"]
+    U1 --> U2["p_adjusted = min(1, M * min(p_scale))"]
+    U2 --> U3["Score each K: max(prominence/tau, components/component_threshold)"]
+    U3 --> U4["Select K by smallest p_scale; break ties by highest score"]
+    S2 --> V["Select K with highest prominence/tau score"]
+    U4 --> W["Build/materialize full merge tree only at selected K"]
     V --> W
-    W --> W1[Release unselected K temporaries and local max-K neighbor cache]
-    W1 --> X[Compute topological mode-count support]
-    X --> Y{Poisson and topological_count <= 0?}
-    Y -- Yes --> Z[Set m_star=0; skip internal stability]
-    Y -- No --> AA{Internal stability enabled?}
-    AA -- No --> AB[Use selected-tree persistence count, capped by topological support]
-    AA -- Yes --> AC{Poisson and topological_count >= 2?}
-    AC -- Yes --> AD[Multi-K stability: B subsamples]
-    AC -- No --> AE[Selected-K mode-count stability]
-    AD --> AD1[Each subsample rebuilds local kNN and adaptive density]
-    AD1 --> AD2[Recompute observed persistence/components for every feasible K]
-    AD2 --> AD3[Re-select K using parent-calibrated null family]
-    AD3 --> AD4[Count modes at selected K]
-    AD4 --> AD5[Aggregate stable mode count at confidence 1-alpha]
-    AD5 --> AF[Cap m_star by full-data topological_count]
+    W --> W1["Release unselected K temporaries and local max-K neighbor cache"]
+    W1 --> X["Compute topological mode-count support"]
+    X --> Y{"Poisson and topological_count <= 0?"}
+    Y -- "Yes" --> Z["Set m_star=0; skip internal stability"]
+    Y -- "No" --> AA{"Internal stability enabled?"}
+    AA -- "No" --> AB["Use selected-tree persistence count, capped by topological support"]
+    AA -- "Yes" --> AC{"Poisson and topological_count >= 2?"}
+    AC -- "Yes" --> AD["Multi-K stability: B subsamples"]
+    AC -- "No" --> AE["Selected-K mode-count stability"]
+    AD --> AD1["Each subsample rebuilds local kNN and adaptive density"]
+    AD1 --> AD2["Recompute observed persistence/components for every feasible K"]
+    AD2 --> AD3["Re-select K using parent-calibrated null family"]
+    AD3 --> AD4["Count modes at selected K"]
+    AD4 --> AD5["Aggregate stable mode count at confidence 1-alpha"]
+    AD5 --> AF["Cap m_star by full-data topological_count"]
     AE --> AF
-    AB --> AG[Set node.m_star]
+    AB --> AG["Set node.m_star"]
     AF --> AG
     Z --> AG
-    AG --> AH{m_star <= 1?}
-    AH -- Yes --> AI[Mark node leaf]
-    AI --> AJ{m_star=1, n>=min_cluster_size, and significance supported?}
-    AJ -- No --> AK[Return non-cluster leaf]
-    AJ -- Yes --> AL[Accept cluster leaf; estimate halo/core mask]
-    AL --> AM[Return accepted leaf with core indices]
-    AH -- No: m_star >= 2 --> AN[Split persistence tree at tau_split; assign merge-tree seed]
-    AN --> AO[Leiden CPM scan on same undirected simple graph]
-    AO --> AP{Leiden finds exact target community count?}
-    AP -- Yes --> AQ[Use optimised Leiden partition]
-    AP -- No --> AR[Keep merge-tree seed and record fallback diagnostic]
-    AQ --> AS[For each community, create child index set]
+    AG --> AH{"m_star <= 1?"}
+    AH -- "Yes" --> AI["Mark node leaf"]
+    AI --> AJ{"m_star=1, n>=min_cluster_size, and significance supported?"}
+    AJ -- "No" --> AK["Return non-cluster leaf"]
+    AJ -- "Yes" --> AL["Accept cluster leaf; estimate halo/core mask"]
+    AL --> AM["Return accepted leaf with core indices"]
+    AH -- "No: m_star >= 2" --> AN["Split persistence tree at tau_split; assign merge-tree seed"]
+    AN --> AO["Leiden CPM scan on same undirected simple graph"]
+    AO --> AP{"Leiden finds exact target community count?"}
+    AP -- "Yes" --> AQ["Use optimised Leiden partition"]
+    AP -- "No" --> AR["Keep merge-tree seed and record fallback diagnostic"]
+    AQ --> AS["For each community, create child index set"]
     AR --> AS
-    AS --> AT[Recurse: rebuild child-local kNN and repeat this flow]
+    AS --> AT["Recurse: rebuild child-local kNN and repeat this flow"]
 ```
 
 ### 2a. Mathematical details used inside each node
