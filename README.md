@@ -574,11 +574,7 @@ combinations and should be cited to the ENTRAP manuscript when it is formally
 published.
 
 ## License
-
-No `LICENSE` file is included in this repository. The project license has not
-yet been selected. Before publishing the repository as an open-source project,
-choose a license and add its complete text. Without a license, users should not
-assume that they have permission to redistribute or modify the source code.
+[License](#license)
 
 
 ## Performance profiling and scaling
