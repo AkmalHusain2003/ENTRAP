@@ -26,6 +26,7 @@ setup(
         "density, null traversal, halo, and membership kernels"
     ),
     packages=find_packages(),
+    py_modules=["demo_clustering"],
     ext_modules=cythonize(
         extensions,
         compiler_directives={
