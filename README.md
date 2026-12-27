@@ -2,8 +2,6 @@
 
 **EN**tropy-based **T**opological **R**escue of **A**mbiguous **P**oints is a density-based clustering refinement method. ENTRAP evaluates ambiguous noise points using persistence entropy while preserving its HDBSCAN*-based initialization and existing TWENN/DEK refinement workflow.
 
-This release implements the HDBSCAN* initialization and H0 persistence engine in Cython. It does not require the external `hdbscan`, Ripser, or Rust packages.
-
 ## Installation
 
 Install a compatible published wheel:
