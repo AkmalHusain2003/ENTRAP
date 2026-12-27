@@ -2,8 +2,6 @@
 
 ENTRAP (**EN**tropy-based **T**opological **R**escue of **A**mbiguous **P**oints) refines HDBSCAN results by evaluating ambiguous noise points with persistence entropy.
 
-This distribution uses Cython for the ENTRAP numerical components and for the H0 persistence engine. It has no Rust toolchain dependency and no Ripser runtime dependency.
-
 ## 1. Install
 
 Once a compatible binary wheel is published, install ENTRAP with:
