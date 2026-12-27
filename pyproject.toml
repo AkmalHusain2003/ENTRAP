@@ -1,0 +1,62 @@
+[build-system]
+requires = [
+    "setuptools>=77.0",
+    "wheel",
+    "cython>=3.0.0",
+    "numpy>=1.21.0",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "entrap"
+version = "1.0.0"
+readme = "README.md"
+authors = [{ name = "Muhammad Akmal Husain" }]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9,<3.14"
+dependencies = [
+    "numpy>=1.21.0",
+    "scikit-learn>=1.0.0",
+    "scipy>=1.7.0",
+    "kneed>=0.8.0",
+    "joblib>=1.1.0",
+    "matplotlib>=3.5.0",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.urls]
+Homepage = "https://github.com/AkmalHusain2003/ENTRAP"
+Repository = "https://github.com/AkmalHusain2003/ENTRAP"
+Issues = "https://github.com/AkmalHusain2003/ENTRAP/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["entrap*"]
+
+# Build and test platform-specific Cython binary wheels in GitHub Actions.
+[tool.cibuildwheel]
+build = "cp39-* cp310-* cp311-* cp312-* cp313-*"
+skip = "*-win32 *-manylinux_i686 *-musllinux*"
+test-requires = ["pytest"]
+test-command = "python -m pytest {project}/tests -q"
+build-verbosity = 1
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64"]
+
+[tool.cibuildwheel.macos]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }

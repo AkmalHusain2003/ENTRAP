@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Native extensions and Cython-generated sources
+*.so
+*.pyd
+*.dll
+*.dylib
+*.c
+*.cpp
+build/
+cython_debug/
+
+# Packaging
+*.egg-info/
+dist/
+wheelhouse/
+*.whl
+
+# Tests and coverage
+.pytest_cache/
+.coverage*
+htmlcov/
+.tox/
+.nox/
+
+# Environments and local configuration
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
