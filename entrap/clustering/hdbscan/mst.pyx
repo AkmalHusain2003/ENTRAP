@@ -28,14 +28,12 @@ def compute_mutual_reachability_mst(object X, object core_distances,
     cdef int code = metric_code(metric)
     cdef cnp.ndarray[cnp.uint8_t, ndim=1] in_tree = np.zeros(n, dtype=np.uint8)
     cdef cnp.ndarray[cnp.float64_t, ndim=1] current_distances = np.full(n, np.inf, dtype=np.float64)
-    cdef cnp.ndarray[cnp.intp_t, ndim=1] current_sources = np.zeros(n, dtype=np.intp)
     cdef cnp.ndarray[cnp.float64_t, ndim=2] edges = np.empty((max(n - 1, 0), 3), dtype=np.float64)
     cdef unsigned char[::1] in_tree_view = in_tree
     cdef double[::1] distance_view = current_distances
-    cdef cnp.intp_t[::1] source_view = current_sources
     cdef double[:, ::1] edge_view = edges
     cdef double old_reachability, pair_distance, new_reachability
-    cdef Py_ssize_t source_node, edge_pos = 0
+    cdef Py_ssize_t edge_pos = 0
 
     if n == 0:
         raise ValueError("Cannot construct an MST from an empty dataset")
@@ -50,7 +48,6 @@ def compute_mutual_reachability_mst(object X, object core_distances,
     for iteration in range(n - 1):
         in_tree_view[current_node] = 1
         new_reachability = INFINITY
-        source_node = 0
         new_node = -1
 
         for j in range(n):
@@ -62,24 +59,24 @@ def compute_mutual_reachability_mst(object X, object core_distances,
                 view, core_view, current_node, j, code, alpha
             )
 
-            # Keep the first source on exact ties. This is important because
-            # tied MST edges can induce different but equally valid hierarchies.
             if pair_distance < old_reachability:
                 distance_view[j] = pair_distance
-                source_view[j] = current_node
-                if pair_distance < new_reachability:
-                    new_reachability = pair_distance
-                    source_node = current_node
-                    new_node = j
-            elif old_reachability < new_reachability:
-                new_reachability = old_reachability
-                source_node = source_view[j]
+
+        # Scikit-learn's dense brute Prim implementation chooses the first
+        # outside node in index order by np.argmin. Strict comparisons preserve
+        # that platform-independent tie convention. The selected edge starts
+        # at the current expansion node, not at an older source node.
+        for j in range(n):
+            if in_tree_view[j]:
+                continue
+            if distance_view[j] < new_reachability:
+                new_reachability = distance_view[j]
                 new_node = j
 
         if new_node < 0 or not np.isfinite(new_reachability):
             raise RuntimeError("The mutual-reachability graph is disconnected")
 
-        edge_view[edge_pos, 0] = source_node
+        edge_view[edge_pos, 0] = current_node
         edge_view[edge_pos, 1] = new_node
         edge_view[edge_pos, 2] = new_reachability
         edge_pos += 1
